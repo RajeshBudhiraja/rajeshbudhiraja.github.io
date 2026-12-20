@@ -129,10 +129,16 @@
       position: relative;
       z-index: 10;
       flex: 1;
+      width: 100%;
+      min-width: 0;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow-x: hidden;
+    }
+    .mac-grid > *, .ipad-grid > *, .ios-grid > *, .ipad-widgets > * {
+      min-width: 0;
     }
 
     /* App Tile */
@@ -262,10 +268,13 @@
     .ios-wrap {
       max-width: 440px;
       width: 100%;
+      min-width: 0;
       margin: 0 auto;
+      overflow: hidden;
     }
     .ios-statusbar {
-      padding: 12px 22px 4px;
+      width: 100%;
+      padding: 12px 20px 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -292,6 +301,8 @@
     .ios-pages-viewport {
       position: relative;
       flex: 1;
+      width: 100%;
+      min-width: 0;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -304,8 +315,11 @@
       flex: 1;
     }
     .ios-page {
+      flex: 0 0 50%;
       width: 50%;
-      padding: 0 18px;
+      max-width: 50%;
+      min-width: 0;
+      padding: 0 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-around;
@@ -923,8 +937,16 @@
       ].join('');
     }
 
-    // Device / Viewport Detection
-    let osOverride = 'auto';
+    // Device / Viewport Detection (supports ?os=macos|ipados|ios&w=402)
+    const urlParams = new URLSearchParams(window.location.search);
+    let osOverride = ['macos', 'ipados', 'ios'].includes(urlParams.get('os')) ? urlParams.get('os') : 'auto';
+    if (urlParams.get('w')) {
+      const fw = parseInt(urlParams.get('w'), 10);
+      if (fw > 280 && fw < 2000) {
+        document.documentElement.style.width = fw + 'px';
+        document.body.style.width = fw + 'px';
+      }
+    }
     let iosPage = 0;
 
     function detectOS() {
